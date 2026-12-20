@@ -1,0 +1,111 @@
+
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | StudyPilot AI</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .auth-page {
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 24px;
+            background: #f7f8ff;
+        }
+        .auth-card {
+            width: 100%;
+            max-width: 420px;
+            padding: 36px;
+            background: white;
+            border-radius: 18px;
+            box-shadow: 0 12px 40px rgba(40, 50, 90, .08);
+        }
+        .auth-card h1 { margin-bottom: 8px; }
+        .auth-card p { color: #687086; }
+        .auth-card label {
+            display: block;
+            margin: 18px 0 7px;
+            font-weight: 600;
+        }
+        .auth-card input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #dce0ed;
+            border-radius: 9px;
+        }
+        .auth-card button {
+            width: 100%;
+            margin-top: 24px;
+        }
+        .auth-message { margin-top: 14px; }
+        .auth-link { margin-top: 20px; text-align: center; }
+    </style>
+</head>
+<body>
+    <main class="auth-page">
+        <section class="auth-card">
+            <h1>Create your account</h1>
+            <p>Start your learning journey with StudyPilot AI.</p>
+
+            <form id="registerForm">
+                <label for="name">Full name</label>
+                <input id="name" type="text" minlength="2" maxlength="80" required>
+
+                <label for="email">Email address</label>
+                <input id="email" type="email" required>
+
+                <label for="password">Password</label>
+                <input id="password" type="password" minlength="8" required>
+
+                <button class="primary-button" type="submit">
+                    Create account
+                </button>
+
+                <p class="auth-message" id="message" role="status"></p>
+            </form>
+
+            <p class="auth-link">
+                Already have an account?
+                <a href="login.html">Login</a>
+            </p>
+        </section>
+    </main>
+
+    <script>
+        document.getElementById("registerForm").addEventListener("submit", async function(event) {
+            event.preventDefault();
+
+            const message = document.getElementById("message");
+            message.textContent = "Creating your account...";
+
+            try {
+                const response = await fetch("/api/auth/register", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    credentials: "same-origin",
+                    body: JSON.stringify({
+                        name: document.getElementById("name").value,
+                        email: document.getElementById("email").value,
+                        password: document.getElementById("password").value
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.detail || "Registration failed.");
+                }
+
+                window.location.href = "login.html";
+            } catch (error) {
+                message.textContent = error.message;
+            }
+        });
+    </script>
+</body>
+</html>
+```

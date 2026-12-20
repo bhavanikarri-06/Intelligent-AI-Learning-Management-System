@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Intelligent AI Learning Management System</title>
+
+  <link rel="stylesheet" href="styles.css">
+
+  <script>
+    document.addEventListener("DOMContentLoaded", async function () {
+
+      const appShell = document.querySelector(".app-shell");
+
+      try {
+        const response = await fetch("/api/auth/me", {
+          credentials: "same-origin"
+        });
+
+        if (!response.ok) {
+          window.location.replace("/login.html");
+          return;
+        }
+
+        const user = await response.json();
+
+        document.getElementById("dashboardUserName").textContent = user.name;
+        document.getElementById("profileUserName").textContent = user.name;
+
+        const avatar = document.getElementById("profileAvatar");
+
+        if (avatar) {
+          avatar.textContent = user.name
+            .split(" ")
+            .map(part => part[0])
+            .slice(0, 2)
+            .join("")
+            .toUpperCase();
+        }
+
+        appShell.style.visibility = "visible";
+
+        document.getElementById("logoutButton").addEventListener("click", async function () {
+          const logoutResponse = await fetch("/api/auth/logout", {
+            method: "POST",
+            credentials: "same-origin"
+          });
+
+          if (logoutResponse.ok) {
+            window.location.replace("/login.html");
+          } else {
+            alert("Unable to log out. Please try again.");
+          }
+        });
+
+      } catch (error) {
+        window.location.replace("/login.html");
+      }
+    });
+  </script>
+
+  <script src="tutor-routing.js" defer></script>
+  <script src="tutor-response.js" defer></script>
+  <script src="quiz-flow.js" defer></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js"></script>
+
+
+  <script src="app.js" defer></script>
+
+</head>
+
+
+<body>
+
+
+  <div class="app-shell" >
+    <aside class="sidebar" aria-label="Main navigation">
+      <a class="brand" href="#dashboard" aria-label="Intelligent AI Learning Management System Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path
+              d="M7 8.5c0-1.1.9-2 2-2h6.2c2.2 0 4.1.9 5.3 2.4 1.2-1.5 3.1-2.4 5.3-2.4h.2c1.1 0 2 .9 2 2v14c0 .8-.7 1.5-1.5 1.5h-.7c-2.2 0-4.1.9-5.3 2.4-1.2-1.5-3.1-2.4-5.3-2.4H9c-1.1 0-2-.9-2-2v-13.5Z"
+              stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+            <path d="M20.5 9v14M11 12h4M11 16h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+        </span>
+        <span class="brand-copy">
+          <strong>Intelligent AI Learning Management System</strong>
+          
+        </span>
+      </a>
+
+      <div class="sidebar-label">WORKSPACE</div>
+      <nav class="nav-list">
+        <a class="nav-link is-active" href="#dashboard" data-nav aria-current="page">
+          <span class="nav-icon" aria-hidden="true">⌂</span><span>Dashboard</span>
+        </a>
+        <a class="nav-link" href="#planner" data-nav>
+          <span class="nav-icon" aria-hidden="true">▦</span><span>Study planner</span><span class="nav-count">2</span>
+        </a>
+        <a class="nav-link" href="#tutor" data-nav>
+          <span class="nav-icon" aria-hidden="true">✳</span><span>AI tutor</span>
+        </a>
+        <a class="nav-link" href="#flashcards" data-nav>
+          <span class="nav-icon" aria-hidden="true">▣</span><span>AI Flashcards</span>
+        </a>
+        <a class="nav-link" href="#library" data-nav>
+          <span class="nav-icon" aria-hidden="true">▤</span><span>My library</span>
+        </a>
+        <a class="nav-link" href="#quizzes" data-nav>
+          <span class="nav-icon" aria-hidden="true">☷</span><span>Quizzes</span>
+        </a>
+        <a class="nav-link" href="#progress" data-nav>
+          <span class="nav-icon" aria-hidden="true">◔</span><span>Progress</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="upgrade-card">
+          <span class="upgrade-spark" aria-hidden="true">✦</span>
+          <strong>Your learning, in focus</strong>
+          <p>Small steps add up. Keep your study streak going.</p>
+          <a href="#progress" data-nav>View your progress <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="profile-button">
+          <span class="avatar" id="profileAvatar">ST</span>
+
+          <span class="profile-copy">
+            <strong id="profileUserName">Student</strong>
+            <span>Student account</span>
+          </span>
+
+          <button type="button" id="logoutButton" class="logout-button">
+            Logout
+          </button>
+        </div>
+
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="breadcrumbs"><span>Workspace</span><span aria-hidden="true">/</span><strong
+            id="currentPageTitle">Overview</strong></div>
+        <div class="topbar-actions">
+          <span class="preview-badge"><span aria-hidden="true"></span> Frontend preview</span>
+          <button class="icon-button notification-button" type="button" aria-label="Notifications"
+            data-coming-soon="Notifications">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" stroke="currentColor"
+                stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span class="notification-dot"></span>
+          </button>
+        </div>
+      </header>
+
+      <div class="page-content">
+        <section class="page-view" id="dashboard" data-page-title="Overview">
+          <section class="welcome-row">
+            <div>
+              <p class="eyebrow"><span id="currentDate"></span> <span class="eyebrow-dot">·</span> WEEK <span
+                  id="weekNumber"></span></p>
+              <h1>Welcome, <span id="dashboardUserName">Student</span> <span class="wave" aria-hidden="true">✦</span>
+              </h1>
+              <p class="welcome-copy">A little progress each day adds up to big results. Ready to learn?</p>
+            </div>
+            <button class="primary-button" type="button" data-open-plan>
+              <span aria-hidden="true">＋</span> Create study plan
+            </button>
+          </section>
+
+          <section class="stats-grid" aria-label="Your learning at a glance">
+            <article class="stat-card stat-blue">
+              <div class="stat-top"><span class="stat-icon">◷</span><span class="stat-change">+12% <span
+                    aria-hidden="true">↗</span></span></div>
+              <p class="stat-label">Study time this week</p>
+              <div class="stat-value">8.5 <span>hrs</span></div>
+              <div class="mini-progress"><span style="width: 68%"></span></div>
+              <p class="stat-foot">Goal: 12 hours <strong>68% complete</strong></p>
+            </article>
+            <article class="stat-card stat-purple">
+              <div class="stat-top"><span class="stat-icon">✦</span><span class="stat-note">Keep it up!</span></div>
+              <p class="stat-label">Current streak</p>
+              <div class="stat-value">6 <span>days</span></div>
+              <div class="streak-dots" aria-label="Studied 6 days in a row">
+                <i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i
+                  class="done"></i><i></i>
+              </div>
+              <p class="stat-foot">One more day to beat your record</p>
+            </article>
+            <article class="stat-card stat-green">
+              <div class="stat-top"><span class="stat-icon">✓</span><span class="stat-change">+3 this week <span
+                    aria-hidden="true">↗</span></span></div>
+              <p class="stat-label">Topics mastered</p>
+              <div class="stat-value">24 <span>topics</span></div>
+              <div class="topic-meter"><span style="width: 74%"></span></div>
+              <p class="stat-foot">You’re building great momentum</p>
+            </article>
+          </section>
+
+          <section class="section-block">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">YOUR LEARNING SPACE</p>
+                <h2>Pick up where you left off</h2>
+              </div>
+              <a class="text-link" href="#library" data-nav>View all <span aria-hidden="true">→</span></a>
+            </div>
+            <div class="feature-grid" id="featureGrid">
+              <article class="feature-card planner-card" data-searchable>
+                <div class="feature-card-top"><span class="feature-icon icon-blue">▦</span><span
+                    class="tag tag-blue">PLANNER</span></div>
+                <h3>Study planner</h3>
+                <p>Make a plan that fits your goals, time, and learning pace.</p>
+                <div class="feature-bottom"><span class="feature-meta"><i class="tiny-dot blue-dot"></i> 2 active
+                    plans</span><button class="arrow-button" type="button" data-open-plan
+                    aria-label="Create a study plan">→</button></div>
+              </article>
+              <article class="feature-card tutor-card" data-searchable>
+                <div class="feature-card-top"><span class="feature-icon icon-purple">✳</span><span
+                    class="tag tag-purple">AI TUTOR</span></div>
+                <h3>Learn something new</h3>
+                <p>Get clear explanations and examples, whenever you need them.</p>
+                <div class="feature-bottom"><span class="feature-meta"><i class="tiny-dot purple-dot"></i> Ask a
+                    question</span><button class="arrow-button" type="button" data-open-tutor
+                    aria-label="Open AI Tutor">→</button></div>
+              </article>
+              <article class="feature-card library-card" data-searchable>
+                <div class="feature-card-top"><span class="feature-icon icon-peach">▤</span><span
+                    class="tag tag-peach">MY LIBRARY</span></div>
+                <h3>Your study materials</h3>
+                <p>Bring your notes and PDFs together in one organized place.</p>
+                <div class="feature-bottom"><span class="feature-meta"><i class="tiny-dot peach-dot"></i><span
+                      id="libraryStatus">No files added yet</span></span><button class="arrow-button" type="button"
+                    data-open-upload aria-label="Choose a PDF">→</button></div>
+              </article>
+              <article class="feature-card quiz-card" data-searchable>
+                <div class="feature-card-top"><span class="feature-icon icon-green">☷</span><span
+                    class="tag tag-green">PRACTICE</span></div>
+                <h3>Test your knowledge</h3>
+                <p>Practice with quick quizzes and build confidence as you go.</p>
+                <div class="feature-bottom"><span class="feature-meta"><i class="tiny-dot green-dot"></i> AI quiz
+                    generator</span><button class="arrow-button" type="button" data-open-quiz
+                    aria-label="Start a quiz">→</button></div>
+              </article>
+            </div>
+            <p class="empty-search" id="emptySearch" hidden>No matching features. Try a different search.</p>
+          </section>
+
+          <section class="lower-grid">
+            <article class="panel schedule-panel">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">YOUR ROUTINE</p>
+                  <h2>This week’s schedule</h2>
+                </div>
+                <button class="subtle-button" type="button" data-coming-soon="Schedule">See calendar <span
+                    aria-hidden="true">↗</span></button>
+              </div>
+              <div class="schedule-list">
+                <div class="schedule-item">
+                  <div class="schedule-date"><strong data-day-offset="0"></strong><span data-weekday-offset="0"></span>
+                  </div>
+                  <div class="schedule-info"><strong>Cell Biology</strong><span>Chapter 4 · Review notes</span></div>
+                  <span class="schedule-time">10:30 AM</span><span class="schedule-status status-now">UP NEXT</span>
+                </div>
+                <div class="schedule-item">
+                  <div class="schedule-date"><strong data-day-offset="1"></strong><span data-weekday-offset="1"></span>
+                  </div>
+                  <div class="schedule-info"><strong>Organic Chemistry</strong><span>Reaction mechanisms</span></div>
+                  <span class="schedule-time">2:00 PM</span><span class="schedule-status status-planned">PLANNED</span>
+                </div>
+                <div class="schedule-item">
+                  <div class="schedule-date"><strong data-day-offset="3"></strong><span data-weekday-offset="3"></span>
+                  </div>
+                  <div class="schedule-info"><strong>Statistics</strong><span>Practice problems · Unit 2</span></div>
+                  <span class="schedule-time">4:15 PM</span><span class="schedule-status status-planned">PLANNED</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="panel progress-panel">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">NICE WORK</p>
+                  <h2>Weekly progress</h2>
+                </div>
+                <button class="period-button" type="button" aria-label="Weekly progress filters"
+                  data-coming-soon="Progress filters">This week <span aria-hidden="true">⌄</span></button>
+              </div>
+              <div class="chart-summary"><strong>8.5 <span>hrs</span></strong><span class="chart-compare">+12% <i
+                    aria-hidden="true">↗</i> vs last week</span></div>
+              <div class="chart" role="img"
+                aria-label="Study hours by day: Monday 1.5, Tuesday 2, Wednesday 1, Thursday 2.5, Friday 1.5, Saturday 0, Sunday 0 hours">
+                <div class="chart-grid"><i></i><i></i><i></i><i></i></div>
+                <div class="chart-bars">
+                  <div class="chart-day"><span class="bar" style="--bar-height: 46%"></span><span>M</span></div>
+                  <div class="chart-day"><span class="bar" style="--bar-height: 64%"></span><span>T</span></div>
+                  <div class="chart-day"><span class="bar" style="--bar-height: 35%"></span><span>W</span></div>
+                  <div class="chart-day"><span class="bar bar-today" style="--bar-height: 82%"></span><span>Th</span>
+                  </div>
+                  <div class="chart-day"><span class="bar" style="--bar-height: 52%"></span><span>F</span></div>
+                  <div class="chart-day"><span class="bar bar-empty"></span><span>S</span></div>
+                  <div class="chart-day"><span class="bar bar-empty"></span><span>S</span></div>
+                </div>
+              </div>
+              <div class="chart-legend"><span><i></i> Study time</span><span>Daily average <strong>1.7
+                    hrs</strong></span></div>
+            </article>
+          </section>
+
+          <footer class="page-footer">
+            <span>Made for curious minds <span aria-hidden="true">✦</span></span>
+            <span>Planner and tutor use Gemini when configured</span>
+          </footer>
+        </section>
+
+        <section class="page-view" id="planner" data-page-title="Study planner" hidden>
+          <div class="welcome-row">
+            <div>
+              <p class="eyebrow">PLAN WITH PURPOSE</p>
+              <h1>Study planner</h1>
+              <p class="welcome-copy">Create a practical weekly study plan tailored to your subject, level, and
+                available time.</p>
+            </div>
+            <button class="primary-button" type="button" data-open-plan>
+              <span aria-hidden="true">＋</span> Create study plan
+            </button>
+          </div>
+          <article class="panel page-feature-panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">AI STUDY PLANNER</p>
+                <h2>Make your next study session count</h2>
+              </div>
+            </div>
+            <p>Tell the planner what you are studying and how much time you have. Gemini will generate a plan you can
+              follow.</p>
+            <button class="primary-button" type="button" data-open-plan>Generate a study plan <span
+                aria-hidden="true">→</span></button>
+          </article>
+          <section class="plan-draft" id="planDraft" hidden aria-live="polite">
+            <div class="plan-draft-icon">✓</div>
+            <div><span class="tag tag-blue">GENERATED PLAN</span>
+              <h2 id="draftTitle"></h2>
+              <p id="draftDetails"></p>
+            </div>
+          </section>
+        </section>
+
+        <section class="page-view" id="tutor" data-page-title="AI Tutor" hidden>
+          <div class="welcome-row">
+            <div>
+              <p class="eyebrow">YOUR AI STUDY COMPANION</p>
+              <h1>AI Tutor</h1>
+              <p class="welcome-copy">Get a clear explanation tailored to your subject and current level.</p>
+            </div>
+            <button class="primary-button" type="button" data-open-tutor>
+              Ask your tutor <span aria-hidden="true">→</span>
+            </button>
+          </div>
+          <article class="panel page-feature-panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">PERSONALIZED EXPLANATIONS</p>
+                <h2>Bring your questions</h2>
+              </div>
+            </div>
+            <p>Ask a real question and the existing Gemini-powered tutor will explain it in simple language with an
+              example.</p>
+            <button class="primary-button" type="button" data-open-tutor>Ask a question</button>
+          </article>
+        </section>
+
+        <section class="page-view" id="library" data-page-title="My Library" hidden>
+          <div class="welcome-row">
+            <div>
+              <p class="eyebrow">YOUR LEARNING MATERIALS</p>
+              <h1>My Library</h1>
+              <p class="welcome-copy">Keep your study materials together and ready for future learning tools.</p>
+            </div>
+            <button class="primary-button" type="button" data-open-upload>
+              <span aria-hidden="true">＋</span> Choose a PDF
+            </button>
+          </div>
+          <article class="panel page-feature-panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">PDF STUDY MATERIALS</p>
+                <h2 id="libraryPageStatus">Upload a PDF</h2>
+              </div>
+            </div>
+            <p>Choose a PDF up to 10 MB. Text is extracted in memory and is not saved to the server.</p>
+            <div class="pdf-upload-controls">
+              <button class="secondary-button" type="button" data-open-upload>Choose a PDF</button>
+              <span class="pdf-selected-name" id="selectedPdfName">No file selected</span>
+              <button class="primary-button" id="uploadPdfButton" type="button" disabled>Upload PDF</button>
+            </div>
+            <p class="pdf-upload-message" id="pdfUploadMessage" role="status" aria-live="polite" hidden></p>
+            <p class="pdf-upload-loading" id="pdfUploadLoading" role="status" aria-live="polite" hidden>Uploading and
+              extracting text...</p>
+            <section class="pdf-upload-result" id="pdfUploadResult" hidden aria-live="polite">
+              <h3>PDF extracted successfully</h3>
+              <p><strong>Filename:</strong> <span id="uploadedPdfFilename"></span></p>
+              <p><strong>Pages:</strong> <span id="uploadedPdfPageCount"></span></p>
+              <p><strong>Chunks:</strong> <span id="uploadedPdfChunkCount"></span></p>
+              <h3>Extracted text</h3>
+              <pre class="pdf-extracted-text" id="pdfExtractedText"></pre>
+              <details class="pdf-page-results">
+                <summary>View extracted text by page</summary>
+                <div id="pdfPageTexts"></div>
+              </details>
+              <details class="pdf-chunk-results">
+                <summary>Inspect generated chunks</summary>
+                <div id="pdfChunkDetails"></div>
+              </details>
+              <div class="smart-notes-section">
+                <h3>AI Smart Notes</h3>
+                <p>Generate simple, organized study notes from your uploaded PDF.</p>
+
+                <button class="primary-button" id="generateSmartNotesButton" type="button" disabled>
+                  ✨ Generate Smart Notes
+                </button>
+
+                <p id="smartNotesMessage" role="status" aria-live="polite" hidden></p>
+
+                <div id="smartNotesResult" hidden>
+                  <h3>Generated Study Notes</h3>
+                  <pre id="smartNotesContent"></pre>
+                </div>
+              </div>
+            </section>
+          </article>
+        </section>
+
+
+        <section class="page-view" id="flashcards" data-page-title="AI Flashcards" hidden>
+          <div class="welcome-row">
+            <div>
+              <p class="eyebrow">LEARN AND REMEMBER</p>
+              <h1>AI Flashcards</h1>
+              <p class="welcome-copy">
+                Generate smart flashcards from any topic and improve your memory.
+              </p>
+            </div>
+          </div>
+
+          <article class="panel page-feature-panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">AI FLASHCARD GENERATOR</p>
+                <h2>Create your flashcards</h2>
+              </div>
+            </div>
+
+            <form id="flashcardForm">
+              <label for="flashcardTopic">Enter your topic</label>
+              <input type="text" id="flashcardTopic" placeholder="Example: Python loops" maxlength="120" required>
+
+              <button class="primary-button" type="submit" id="generateFlashcardsButton">
+                Generate Flashcards →
+              </button>
+            </form>
+
+            <p id="flashcardMessage" role="status" aria-live="polite" hidden></p>
+          </article>
+
+          <section id="flashcardResults" hidden>
+            <h2>Your Flashcards</h2>
+            <div id="flashcardList"></div>
+          </section>
+        </section>
+
+        <section class="page-view" id="quizzes" data-page-title="Quizzes" hidden>
+          <div class="welcome-row">
+            <div>
+              <p class="eyebrow">PRACTICE AND REVIEW</p>
+              <h1>Quizzes</h1>
+              <p class="welcome-copy">Create an AI-generated quiz, test your knowledge, and review each explanation.</p>
+            </div>
+          </div>
+          <article class="panel page-feature-panel quiz-setup" id="quizSetup">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">AI QUIZ GENERATOR</p>
+                <h2>Build a focused practice quiz</h2>
+              </div>
+            </div>
+            <form id="quizForm">
+              <div class="quiz-config-grid">
+                <div>
+                  <label for="quizSubject">Subject</label>
+                  <input id="quizSubject" name="subject" type="text" list="quizSubjectSuggestions" maxlength="120"
+                    placeholder="e.g. Python" required>
+                  <datalist id="quizSubjectSuggestions">
+                    <option value="Python"></option>
+                    <option value="SQL"></option>
+                    <option value="HTML"></option>
+                    <option value="CSS"></option>
+                    <option value="JavaScript"></option>
+                  </datalist>
+                </div>
+                <div>
+                  <label for="quizLevel">Difficulty</label>
+                  <select id="quizLevel" name="skill_level">
+                    <option>Beginner</option>
+                    <option selected>Intermediate</option>
+                    <option>Advanced</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="quizQuestionCount">Number of questions</label>
+                  <select id="quizQuestionCount" name="question_count">
+                    <option value="5" selected>5 questions</option>
+                    <option value="10">10 questions</option>
+                    <option value="15">15 questions</option>
+                  </select>
+                </div>
+              </div>
+              <p class="quiz-format-note">Multiple choice · Four options per question · Explanations included</p>
+              <p class="quiz-message" id="quizMessage" role="status" aria-live="polite" hidden></p>
+              <div class="quiz-actions">
+                <button class="primary-button" id="quizGenerateButton" type="submit">Generate quiz <span
+                    aria-hidden="true">→</span></button>
+              </div>
+            </form>
+          </article>
+          <section class="panel quiz-take" id="quizTake" aria-live="polite" hidden>
+            <div class="quiz-progress-header">
+              <p class="eyebrow" id="quizQuestionCounter">QUESTION 1 OF 5</p>
+              <label class="visually-hidden" for="quizProgress">Quiz progress</label>
+              <progress id="quizProgress" max="5" value="1"></progress>
+            </div>
+            <h2 class="quiz-question" id="quizQuestionText"></h2>
+            <fieldset class="quiz-options" id="quizOptions">
+              <legend class="visually-hidden">Choose one answer</legend>
+            </fieldset>
+            <p class="quiz-message" id="quizAnswerMessage" role="status" aria-live="polite" hidden></p>
+            <div class="quiz-navigation">
+              <button class="secondary-button" id="quizPrevious" type="button">Previous</button>
+              <div>
+                <button class="secondary-button" id="quizNext" type="button">Next</button>
+                <button class="primary-button" id="quizSubmit" type="button">Submit quiz</button>
+              </div>
+            </div>
+          </section>
+          <section class="panel quiz-results" id="quizResults" aria-live="polite" hidden>
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">QUIZ COMPLETE</p>
+                <h2>Your results</h2>
+              </div>
+              <strong class="quiz-score" id="quizScore">0%</strong>
+            </div>
+            <div class="quiz-result-stats">
+              <div><span>Total questions</span><strong id="quizResultTotal">0</strong></div>
+              <div><span>Correct</span><strong id="quizResultCorrect">0</strong></div>
+              <div><span>Incorrect</span><strong id="quizResultIncorrect">0</strong></div>
+            </div>
+            <h3 class="quiz-review-heading">Answers and explanations</h3>
+            <ol class="quiz-review-list" id="quizReviewList"></ol>
+            <div class="quiz-actions">
+              <button class="secondary-button" id="quizNew" type="button">Create another quiz</button>
+              <button class="primary-button" id="quizRetake" type="button">Retake quiz</button>
+            </div>
+          </section>
+        </section>
+
+        <section class="page-view" id="progress" data-page-title="Progress" hidden>
+          <div class="welcome-row">
+            <div>
+              <p class="eyebrow">YOUR LEARNING JOURNEY</p>
+              <h1>Progress</h1>
+              <p class="welcome-copy">See how your completed quizzes add up over time.</p>
+            </div>
+          </div>
+          <p class="progress-load-status" id="progressLoadStatus" role="status">Loading quiz progress...</p>
+          <p class="progress-error" id="progressError" role="alert" hidden></p>
+          <section class="progress-stat-grid" id="progressStats" aria-label="Quiz statistics" aria-live="polite">
+            <article class="progress-stat-card stat-teal">
+              <span>Total quizzes completed</span><strong id="progressTotalQuizzes">—</strong>
+            </article>
+            <article class="progress-stat-card stat-blue">
+              <span>Questions attempted</span><strong id="progressTotalQuestions">—</strong>
+            </article>
+            <article class="progress-stat-card stat-coral">
+              <span>Correct answers</span><strong id="progressTotalCorrect">—</strong>
+            </article>
+            <article class="progress-stat-card stat-violet">
+              <span>Overall accuracy</span><strong id="progressAccuracy">—</strong>
+            </article>
+            <article class="progress-stat-card stat-mint">
+              <span>Average quiz score</span><strong id="progressAverageScore">—</strong>
+            </article>
+          </section>
+          <section class="progress-empty-state panel" id="progressEmptyState" hidden>
+            <span class="progress-empty-icon" aria-hidden="true">✦</span>
+            <h2>Your quiz progress starts here</h2>
+            <p>Complete a quiz to see your scores, subject strengths, and learning history.</p>
+            <button class="primary-button" type="button" data-open-quiz>Start your first quiz <span
+                aria-hidden="true">→</span></button>
+          </section>
+          <div class="progress-analytics-grid" id="progressAnalytics" hidden>
+            <section class="panel progress-analytics-card">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">RECENT SCORES</p>
+                  <h2>Performance over time</h2>
+                </div>
+              </div>
+              <div class="progress-performance-chart" id="performanceChart" role="img"
+                aria-label="Quiz scores from oldest to newest"></div>
+            </section>
+            <section class="panel progress-analytics-card">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">BY SUBJECT</p>
+                  <h2>Subject performance</h2>
+                </div>
+              </div>
+              <div class="subject-performance-list" id="subjectPerformanceList"></div>
+            </section>
+          </div>
+          <section class="panel recent-activity-panel" id="recentActivityPanel" hidden>
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">LATEST ATTEMPTS</p>
+                <h2>Recent quiz activity</h2>
+              </div>
+            </div>
+            <ul class="recent-activity-list" id="recentActivityList"></ul>
+          </section>
+          <section class="panel quiz-history-panel" id="quizHistoryPanel" hidden>
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">YOUR PRACTICE</p>
+                <h2>Quiz history</h2>
+              </div>
+            </div>
+            <div class="quiz-history-scroll">
+              <table class="quiz-history-table">
+                <caption class="visually-hidden">Completed quiz results</caption>
+                <thead>
+                  <tr>
+                    <th>Subject</th>
+                    <th>Difficulty</th>
+                    <th>Questions</th>
+                    <th>Correct</th>
+                    <th>Incorrect</th>
+                    <th>Score</th>
+                    <th>Completed</th>
+                  </tr>
+                </thead>
+                <tbody id="quizHistoryBody"></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <input class="visually-hidden" id="pdfInput" type="file" accept=".pdf,application/pdf" aria-label="Select a PDF file">
+
+  <dialog class="plan-dialog" id="planDialog" aria-labelledby="dialogTitle">
+    <form class="dialog-content" id="planForm">
+      <button class="dialog-close" type="button" data-close-dialog aria-label="Close dialog">×</button>
+      <div class="dialog-icon">▦</div>
+      <p class="eyebrow">A PLAN THAT FITS YOU</p>
+      <h2 id="dialogTitle">Set a learning goal</h2>
+      <p class="dialog-intro">Tell us what you’re working on and Gemini will shape a plan around your available time.
+      </p>
+      <label for="subjectInput">What subject are you studying?</label>
+      <input id="subjectInput" name="subject" type="text" maxlength="60" placeholder="e.g. Cell Biology" required>
+      <div class="form-row">
+        <div>
+          <label for="levelInput">Your current level</label>
+          <select id="levelInput" name="level">
+            <option>Beginner</option>
+            <option selected>Intermediate</option>
+            <option>Advanced</option>
+          </select>
+        </div>
+        <div>
+          <label for="timeInput">Time per day</label>
+          <select id="timeInput" name="time">
+            <option value="30">30 minutes</option>
+            <option value="60" selected>1 hour</option>
+            <option value="90">1.5 hours</option>
+            <option value="120">2 hours</option>
+          </select>
+        </div>
+      </div>
+      <div class="dialog-actions">
+        <button class="secondary-button" type="button" data-close-dialog>Cancel</button>
+        <button class="primary-button" type="submit">Generate study plan <span aria-hidden="true">→</span></button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="plan-dialog" id="tutorDialog" aria-labelledby="tutorDialogTitle">
+    <form class="dialog-content" id="tutorForm">
+      <button class="dialog-close" type="button" data-close-tutor aria-label="Close tutor">×</button>
+      <div class="dialog-icon">✳</div>
+      <p class="eyebrow">YOUR AI STUDY COMPANION</p>
+      <h2 id="tutorDialogTitle">Ask your tutor</h2>
+      <p class="dialog-intro">Ask about a topic and get a clear explanation tailored to your level.</p>
+      <label for="tutorMode">Tutor mode</label>
+      <select id="tutorMode" name="tutor_mode">
+        <option value="general">General AI Tutor</option>
+        <option value="pdf">PDF Study Tutor</option>
+      </select>
+      <label for="tutorSubject">Subject</label>
+      <input id="tutorSubject" name="subject" type="text" maxlength="120" placeholder="e.g. Cell Biology" required>
+      <label for="tutorQuestion">What would you like explained?</label>
+      <textarea id="tutorQuestion" name="question" maxlength="2000" minlength="5" rows="4"
+        placeholder="Type your question..." required></textarea>
+      <div class="form-row">
+        <div>
+          <label for="tutorLevel">Your current level</label>
+          <select id="tutorLevel" name="level">
+            <option>Beginner</option>
+            <option selected>Intermediate</option>
+            <option>Advanced</option>
+          </select>
+        </div>
+      </div>
+      <div class="tutor-answer" id="tutorAnswer" hidden aria-live="polite">
+        <strong>Your explanation</strong>
+        <p id="tutorAnswerText"></p>
+      </div>
+      <section class="tutor-sources" id="tutorSourcesSection" aria-label="Sources" hidden>
+        <strong>Sources</strong>
+        <ul id="tutorSources"></ul>
+        <p id="tutorNoSources">No relevant PDF passages were retrieved. Upload a PDF or ask about its contents.</p>
+      </section>
+      <div class="dialog-actions">
+        <button class="secondary-button" type="button" data-close-tutor>Close</button>
+        <button class="primary-button" type="submit">Ask tutor <span aria-hidden="true">→</span></button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+
+</html>
